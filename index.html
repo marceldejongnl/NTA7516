@@ -405,13 +405,13 @@
       });
 
       if (hasMatch) {
-        statusEl.textContent = 'Dit domein geeft aan NTA7516 compliant te zijn.';
+        statusEl.textContent = 'Dit domein geeft aan geschikt te zijn voor Veilig Mailen volgens NTA7516.';
         statusEl.className = 'status ok';
       } else if (records.length) {
-        statusEl.textContent = 'Dit domein geeft niet aan NTA7516 compliant te zijn.';
+        statusEl.textContent = 'Dit domein geeft NIET aan geschikt te zijn voor Veilig Mailen volgens NTA7516.';
         statusEl.className = 'status error';
       } else {
-        statusEl.textContent = 'Geen TXT-records gevonden; dit domein geeft niet aan NTA7516 compliant te zijn.';
+        statusEl.textContent = 'Dit domein geeft NIET aan geschikt te zijn voor Veilig Mailen volgens NTA7516.';
         statusEl.className = 'status error';
       }
 
