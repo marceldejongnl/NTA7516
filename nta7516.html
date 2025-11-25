@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>NTA 7516 TXT-checker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --accent: #0050b3;
+      --accent-soft: #e6f0ff;
+      --error: #d93025;
+      --ok: #188038;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #eef2ff 0, #f9fafb 40%, #f3f4f6 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border-radius: 18px;
+      box-shadow:
+        0 12px 30px rgba(15, 23, 42, 0.08),
+        0 1px 3px rgba(15, 23, 42, 0.12);
+      padding: 24px 24px 20px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input-wrapper {
+      flex: 1 1 210px;
+      min-width: 0;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      background: #f9fafb;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+      background: #ffffff;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    button[type="submit"] {
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button[type="submit"]:hover {
+      background: #004099;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      transform: translateY(-1px);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    button[disabled] {
+      cursor: default;
+      opacity: 0.7;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-top-color: rgba(255, 255, 255, 0.1);
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status {
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      min-height: 1.1em;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .status.muted {
+      color: var(--muted);
+    }
+
+    .results-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      padding: 10px 12px 10px;
+      max-height: 260px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.8rem;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: #fff;
+      margin-left: 6px;
+    }
+
+    .record {
+      padding: 5px 6px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    .record.match {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .record small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .empty-state {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer span.code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 18px 16px 14px;
+      }
+      .app-header {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <div>
+      <h1 class="title">NTA&nbsp;7516 TXT-record checker</h1>
+      <p class="subtitle">
+        Controleer of een domein een TXT-record heeft dat voldoet aan jouw NTA&nbsp;7516-patroon
+        (bijvoorbeeld voor veilig mailen / Bastion).
+      </p>
+    </div>
+    <div class="pill">DNS TXT lookup (DoH)</div>
+  </header>
+
+  <form id="checkForm">
+    <div class="input-wrapper">
+      <label for="domain">Domein</label>
+      <input
+        id="domain"
+        type="text"
+        placeholder="bijv. zorgorganisatie.nl"
+        autocomplete="off"
+        required
+      />
+      <div class="hint">
+        Voer alleen de domeinnaam in (zonder <code>https://</code>, paden of e-mailadressen).
+      </div>
+    </div>
+    <div style="display:flex; align-items:flex-end;">
+      <button type="submit" id="submitBtn">
+        <span id="btnIcon">Check</span>
+      </button>
+    </div>
+  </form>
+
+  <div id="status" class="status muted"></div>
+
+
+  <div class="footer">
+    <span>Patroon: <span class="code" id="patternLabel"></span></span>
+    <span>Lookup via DNS-over-HTTPS (dns.google)</span>
+  </div>
+</div>
+
+<script>
+  // === CONFIG: hier zet je jouw specifieke NTA 7516 patroon ===
+  // Bijvoorbeeld: 'v=nta7516' of een stuk tekst dat in het TXT record staat.
+  const NTA_PATTERN = 'NTA7516'; // Pas dit aan aan jouw echte TXT-syntax
+
+  const form = document.getElementById('checkForm');
+  const domainInput = document.getElementById('domain');
+  const statusEl = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnIcon = document.getElementById('btnIcon');
+  const patternLabel = document.getElementById('patternLabel');
+
+  patternLabel.textContent = NTA_PATTERN || '(geen patroon ingesteld)';
+
+  function setLoading(isLoading) {
+    if (isLoading) {
+      submitBtn.disabled = true;
+      btnIcon.innerHTML = '<div class="spinner"></div><span style="font-size:0;">.</span>';
+      statusEl.textContent = 'Zoeken naar TXT-records...';
+      statusEl.className = 'status muted';
+    } else {
+      submitBtn.disabled = false;
+      btnIcon.textContent = 'Check';
+    }
+  }
+
+  function normaliseDomain(value) {
+    if (!value) return '';
+    value = value.trim();
+    // haal protocol en pad weg als iemand een URL plakt
+    value = value.replace(/^https?:\/\//i, '');
+    value = value.split('/')[0];
+    // e-mailadres -> pak stuk na @
+    if (value.includes('@')) {
+      value = value.split('@').pop();
+    }
+    return value.toLowerCase();
+  }
+
+  async function fetchTxtRecords(domain) {
+    // Google DNS-over-HTTPS API
+    const endpoint = `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=TXT`;
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/dns-json'
+      }
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return res.json();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const rawDomain = domainInput.value;
+    const domain = normaliseDomain(rawDomain);
+
+    if (!domain) {
+      statusEl.textContent = 'Voer een geldige domeinnaam in.';
+      statusEl.className = 'status error';
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const data = await fetchTxtRecords(domain);
+      if (data.Status !== 0) {
+        // 0 = NOERROR (succes)
+        statusEl.textContent = `Geen geldig antwoord van DNS (status ${data.Status}).`;
+        statusEl.className = 'status error';
+        setLoading(false);
+        return;
+      }
+
+      const answers = Array.isArray(data.Answer) ? data.Answer : [];
+      // TXT data zit meestal in Answer[].data, met aanhalingstekens
+      const records = answers
+        .filter(a => typeof a.data === 'string')
+        .map(a => {
+          // data kan eruit zien als: "\"v=spf1 ...\" \"extra\"" -> haal quotes weg
+          let d = a.data;
+          // strips leading/trailing quotes
+          d = d.replace(/^"|"$/g, '');
+          return d;
+        });
+
+      const hasMatch = records.some(r => {
+        if (!NTA_PATTERN) return false;
+        return r.toUpperCase().includes(NTA_PATTERN.toUpperCase());
+      });
+
+      if (hasMatch) {
+        statusEl.textContent = 'Dit domein geeft aan NTA7516 compliant te zijn.';
+        statusEl.className = 'status ok';
+      } else if (records.length) {
+        statusEl.textContent = 'Dit domein geeft niet aan NTA7516 compliant te zijn.';
+        statusEl.className = 'status error';
+      } else {
+        statusEl.textContent = 'Geen TXT-records gevonden; dit domein geeft niet aan NTA7516 compliant te zijn.';
+        statusEl.className = 'status error';
+      }
+
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = 'Fout bij het ophalen van DNS-gegevens. Mogelijk blokkeert CORS of DNS-provider.';
+      statusEl.className = 'status error';
+    } finally {
+      setLoading(false);
+    }
+  });
+</script>
+</body>
+</html>
