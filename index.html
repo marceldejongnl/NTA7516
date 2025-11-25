@@ -272,11 +272,13 @@
 <div class="app">
   <header class="app-header">
     <div>
-      <h1 class="title">Domein Controle</h1>
+      <h1 class="title">NTA&nbsp;7516 TXT-record checker</h1>
       <p class="subtitle">
-        Controleer of een domein aangeeft of het geschikt is voor Veilig Mailen volgens NTA7516
+        Controleer of een domein een TXT-record heeft dat voldoet aan jouw NTA&nbsp;7516-patroon
+        (bijvoorbeeld voor veilig mailen / Bastion).
       </p>
     </div>
+    <div class="pill">DNS TXT lookup (DoH)</div>
   </header>
 
   <form id="checkForm">
@@ -303,7 +305,10 @@
   <div id="status" class="status muted"></div>
 
 
- 
+  <div class="footer">
+    <span>Patroon: <span class="code" id="patternLabel"></span></span>
+    <span>Lookup via DNS-over-HTTPS (dns.google)</span>
+  </div>
 </div>
 
 <script>
